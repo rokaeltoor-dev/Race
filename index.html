@@ -33,6 +33,8 @@ th{background:var(--soft);color:var(--dark)}
 .boat b,.boat i{height:22px;line-height:22px}
 #msg{color:#8e2414;font-weight:700}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.card.brand{background:transparent;box-shadow:none}
+.card.waiting{background:transparent;box-shadow:none;border-color:transparent}
 .logo{height:48px;width:auto}
 .waitbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;text-align:center;font-weight:800;color:var(--dark);gap:10px}
 .logobox{margin-top:6px;display:flex;flex-direction:column;align-items:center;width:min(230px,62vw)}
@@ -76,7 +78,7 @@ async function join(n){
   await db("/teams/"+n+"/d","PUT",device);
   team=n;mem("team",n);shown="";refresh();
 }
-function player(){document.querySelector(".ship-bg").style.display="";document.querySelector(".logo").style.display="";
+function player(){app.classList.remove("waiting");document.querySelector(".ship-bg").style.display="";document.querySelector(".logo").style.display="";
   if(team&&T(team).d!==device){team="";mem("team","")}
   if(!team){
     if(shown==="pick")return; shown="pick";app.innerHTML="";el("h2","Choose Your Team");
@@ -108,7 +110,7 @@ function player(){document.querySelector(".ship-bg").style.display="";document.q
   }
   const c=document.getElementById("clock");c.className="pill";
   c.textContent=over?"Waiting for the next round…":"⏳ "+sec;
-  document.querySelector(".ship-bg").style.display=over?"none":"";document.querySelector(".logo").style.display=over?"none":"";
+  document.querySelector(".ship-bg").style.display=over?"none":"";document.querySelector(".logo").style.display=over?"none":"";app.classList.toggle("waiting",over);
 }
 function host(){
   if(!auth){
