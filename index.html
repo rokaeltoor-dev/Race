@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Roman Sea Race</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--card:rgba(255,250,238,.92);--soft:rgba(244,227,192,.95);--ink:#2c1c10;--muted:#684c34;--terra:#b23a1e;--dark:#7d230e;--rope:#9e6b2d;--sand:#cfa86b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Plus Jakarta Sans",sans-serif;color:var(--ink);background:linear-gradient(180deg,#fbf2dd 0%,#f6e6c4 62%,#bfe7f2 78%,#67bed6 100%)}
+.rope{position:fixed;inset:6px;border:12px solid transparent;border-image:repeating-linear-gradient(45deg,#d8a768 0 6px,#a77234 6px 12px,#6c4215 12px 16px,#a77234 16px 22px) 14 round;pointer-events:none;z-index:15}
+.knot{position:fixed;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dfb072,#a77234 62%,#6c4215);border:2px solid #6c4215;z-index:16;pointer-events:none}
+.ship-bg{position:fixed;left:18px;bottom:16px;width:170px;pointer-events:none}
+.wrap{position:relative;z-index:5;max-width:1200px;margin:auto;padding:28px 22px 150px}
+.card{margin-top:14px;background:var(--card);border:1.5px solid var(--sand);border-radius:16px;padding:14px;box-shadow:0 8px 20px rgba(44,28,16,.12)}
+.brand,h2{font-family:Cinzel,serif;font-weight:800;color:var(--dark);margin:0;font-size:1.25rem}
+button,input{font:inherit;font-weight:700;border-radius:10px;border:1.2px solid var(--sand);padding:10px;background:var(--soft);color:var(--ink)}
+.main{background:var(--terra);color:#fffdf8;border-color:var(--dark)}
+button.picked{background:var(--rope);color:#fff}
+button:disabled:not(.picked){opacity:.5}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px;margin-top:12px}
+.q{background:#fffdf8;border:1px solid var(--sand);border-radius:14px;padding:12px;margin-top:12px;display:grid;gap:8px}
+.pill{display:inline-block;background:var(--soft);border:1.5px solid var(--rope);border-radius:999px;padding:5px 14px;color:var(--dark);font-weight:800}
+.scroll{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fffdf8}
+td,th{border:1px solid var(--sand);padding:7px 5px;text-align:center}
+th{background:var(--soft);color:var(--dark)}
+.sea{background:linear-gradient(#ebf8fc,#addfed 62%,#69bed6);border:2px solid var(--rope);border-radius:20px;padding:14px 6px;margin-top:14px}
+.finish{border-top:3px dashed var(--terra);text-align:center;font-family:Cinzel,serif;font-weight:800;color:var(--dark);padding-top:6px}
+.lanes{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));height:400px}
+.lane{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-right:1px dashed rgba(44,28,16,.18);font-size:.7rem;font-weight:800}
+.boat{display:flex;flex-direction:column;align-items:center;transition:transform .5s}
+.boat i{font-style:normal;font-size:1.1rem}
+.boat span{writing-mode:vertical-rl;background:var(--card);border-radius:4px;padding:2px 0}
+#msg{color:#8e2414;font-weight:700}
+</style></head><body>
+<div class="rope"></div>
+<div class="knot" style="top:3px;left:3px"></div><div class="knot" style="top:3px;right:3px"></div><div class="knot" style="bottom:3px;left:3px"></div><div class="knot" style="bottom:3px;right:3px"></div>
+<svg class="ship-bg" viewBox="0 0 220 175" fill="none"><path d="M10 136Q65 122 115 135T212 132V172H10Z" fill="#54b2cd" opacity=".75"/><rect x="104" y="24" width="7" height="92" fill="#7c4b1e"/><path d="M107 14L136 22L107 28Z" fill="#c8371c"/><path d="M52 34Q108 24 156 36Q164 68 150 96Q104 86 58 96Q44 66 52 34Z" fill="#fff8ea" stroke="#9e6728" stroke-width="2.5"/><path d="M72 31L76 92L92 90L88 29ZM106 29V90L122 91V30ZM138 32L134 93L148 95L152 35Z" fill="#c8371c"/><path d="M24 102Q95 114 168 102L182 82C190 74 196 84 186 96L162 128H42L20 108C12 98 18 88 24 102Z" fill="#9e5a22" stroke="#5f3310" stroke-width="2.5"/><path d="M48 126L26 152M72 126L52 154M96 126L78 155M120 126L104 154M144 126L130 152" stroke="#b87633" stroke-width="4" stroke-linecap="round"/></svg>
+<div class="wrap"><div class="card brand">The Roman Sea Race</div><p id="msg"></p><div id="app" class="card">Loading…</div></div>
+<script>
+const DB="https://roman-sea-race-default-rtdb.firebaseio.com/race", PASSWORD="roma2026";
+const TEAMS=["Imperials","Gladiators","Titans","Legends","Warriors","Champions","Sparks","Strike","Shields","Victors","Sons","Kings","Eagles","Royals","Commanders","Defenders","Dragons","Romans","Heroes","Fighters"];
+// أول اختيار هو الصح
+const Q=[["What was the capital city of the Roman Empire?","Rome","Athens","Carthage"],["Which famous Roman arena hosted gladiatorial contests?","The Colosseum","The Parthenon","Petra"],["What was the official language of Roman administration?","Latin","Persian","Coptic"],["Which Roman general famously crossed the Rubicon?","Julius Caesar","Hannibal","Scipio"],["What did the Romans call the Mediterranean Sea?","Mare Nostrum","Mare Rubrum","Mare Boreale"]];
+const ORDER=[[1,0,2],[2,1,0],[0,2,1],[1,2,0],[2,0,1]];
+const app=document.getElementById("app"),msg=document.getElementById("msg");
+const PAGE=location.hash.slice(1);
+const mem=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)||""}catch(e){return""}};
+const device=mem("dev")||mem("dev",String(Math.random()).slice(2))||String(Math.random());
+let team=mem("team"),state={},shown="",auth=false,sure=false,busy=false;
+async function db(path,method="GET",body){
+  const r=await fetch(DB+path+".json",{method,cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok)throw new Error("Database error "+r.status);
+  return r.json();
+}
+const el=(tag,text,parent=app)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;parent.appendChild(n);return n};
+const round=()=>state.round||1;
+const T=n=>(state.teams||{})[n]||{};
+const answers=(n,r)=>(T(n).a||{})["r"+r]||{};
+const pts=(n,r)=>Q.filter((q,i)=>answers(n,r)["q"+i]===0).length;
+const total=n=>{let s=0;for(let r=1;r<=10;r++)s+=pts(n,r);return s};
+const left=(n,r)=>{const s=(T(n).s||{})["r"+r];return s?Math.max(0,Math.ceil(60-(Date.now()-s)/1000)):60};
+
+async function join(n){
+  const cur=await db("/teams/"+n+"/d");
+  if(cur&&cur!==device){msg.textContent="This team is taken. Choose another.";return}
+  await db("/teams/"+n+"/d","PUT",device);
+  team=n;mem("team",n);shown="";refresh();
+}
+function player(){
+  if(team&&T(team).d!==device){team="";mem("team","")}
+  if(!team){
+    if(shown==="pick")return; shown="pick";app.innerHTML="";el("h2","Choose Your Team");
+    const g=el("div");g.className="teams";
+    TEAMS.forEach(n=>el("button",n,g).onclick=()=>join(n).catch(fail));
+    return;
+  }
+  const r=round(),a=answers(team,r),sec=left(team,r);
+  if(!(T(team).s||{})["r"+r])db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(fail);
+  const key=JSON.stringify([r,a,sec>0]);
+  if(key!==shown){
+    shown=key;app.innerHTML="";
+    el("h2","Team: "+team);el("p","Round "+r+" of 10");el("div").id="clock";
+    Q.forEach((q,i)=>{
+      const box=el("div");box.className="q";el("b",(i+1)+". "+q[0],box);
+      ORDER[(r+i)%5].forEach(k=>{
+        const b=el("button",q[k+1],box),mine=a["q"+i];
+        if(mine===k)b.className="picked";
+        b.disabled=mine!==undefined||sec<=0;
+        b.onclick=()=>{
+          if(!left(team,r))return;
+          box.querySelectorAll("button").forEach(x=>x.disabled=true);
+          shown="";
+          db("/teams/"+team+"/a/r"+r+"/q"+i,"PUT",k).then(refresh).catch(fail);
+        };
+      });
+    });
+  }
+  const c=document.getElementById("clock");c.className="pill";
+  c.textContent=sec?"⏳ "+sec:"Time is up. Wait for the next round.";
+}
+function host(){
+  if(!auth){
+    if(shown==="login")return; shown="login";app.innerHTML="";
+    const p=el("input");p.type="password";p.placeholder="Password";
+    el("button","Open").onclick=()=>{if(p.value===PASSWORD){auth=true;refresh()}else msg.textContent="Wrong password"};
+    return;
+  }
+  const r=round();app.innerHTML="";el("h2","Host · Round "+r);
+  const next=el("button",r<10?"Open Round "+(r+1):"All rounds open");next.className="main";next.disabled=r>=10;
+  next.onclick=()=>{next.disabled=true;db("/round","PUT",r+1).then(refresh).catch(fail)};
+  el("button",sure?"Press again to erase all":"Reset race").onclick=()=>{
+    if(!sure){sure=true;host();return}
+    sure=false;db("","DELETE").then(refresh).catch(fail);
+  };
+  const wrap=el("div");wrap.className="scroll";const table=el("table",undefined,wrap);
+  const row=(cells,tag)=>{const tr=el("tr",undefined,table);cells.forEach(c=>el(tag,c,tr))};
+  row(["Team","Time","Q1","Q2","Q3","Q4","Q5","Round","Total"],"th");
+  TEAMS.forEach(n=>{
+    const a=answers(n,r);
+    row([n,(T(n).s||{})["r"+r]?left(n,r)+"s":(T(n).d?"Joined":"-"),...Q.map((q,i)=>a["q"+i]===undefined?"-":a["q"+i]===0?"✅":"❌"),pts(n,r),total(n)],"td");
+  });
+}
+function race(){
+  if(shown!=="race"){
+    shown="race";app.className="sea";app.innerHTML='<div class="finish">FINISH LINE</div><div class="lanes"></div>';
+    TEAMS.forEach(n=>{const lane=el("div",undefined,app.lastChild);lane.className="lane";const b=el("div",undefined,lane);b.className="boat";el("b","0",b);el("i","⛵",b);el("span",n,b)});
+  }
+  app.querySelectorAll(".boat").forEach((b,i)=>{const s=total(TEAMS[i]);b.firstChild.textContent=s;b.style.transform="translateY(-"+s*5+"px)"});
+}
+function fail(e){msg.textContent=e.message;shown=""}
+async function refresh(){
+  if(busy)return;busy=true;
+  try{state=await db("")||{};if(msg.textContent.startsWith("Database"))msg.textContent="";
+    PAGE==="host"?host():PAGE==="race"?race():player()}
+  catch(e){fail(e)}
+  busy=false;
+}
+addEventListener("hashchange",()=>location.reload());
+refresh();setInterval(refresh,1500);
+</script></body></html>
