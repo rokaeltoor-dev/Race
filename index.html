@@ -75,13 +75,13 @@ function player(){
     TEAMS.forEach(n=>el("button",n,g).onclick=()=>join(n).catch(fail));
     return;
   }
-  const r=round(),a=answers(team,r),sec=left(team,r);
+  const r=round(),a=answers(team,r),sec=left(team,r),done=Q.every((q,i)=>a["q"+i]!==undefined);
   if(!(T(team).s||{})["r"+r])db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(fail);
   const key=JSON.stringify([r,a,sec>0]);
   if(key!==shown){
     shown=key;app.innerHTML="";
     el("h2","Team: "+team);el("p","Round "+r+" of 10");el("div").id="clock";
-    Q.forEach((q,i)=>{
+    if(!done)Q.forEach((q,i)=>{
       const box=el("div");box.className="q";el("b",(i+1)+". "+q[0],box);
       ORDER[(r+i)%5].forEach(k=>{
         const b=el("button",q[k+1],box),mine=a["q"+i];
@@ -97,7 +97,7 @@ function player(){
     });
   }
   const c=document.getElementById("clock");c.className="pill";
-  c.textContent=sec?"⏳ "+sec:"Time is up. Wait for the next round.";
+  c.textContent=done?"✅ All answered! Wait for the next round.":sec?"⏳ "+sec:"Time is up. Wait for the next round.";
 }
 function host(){
   if(!auth){
@@ -118,7 +118,7 @@ function host(){
   row(["Team","Time","Q1","Q2","Q3","Q4","Q5","Round","Total"],"th");
   TEAMS.forEach(n=>{
     const a=answers(n,r);
-    row([n,(T(n).s||{})["r"+r]?left(n,r)+"s":(T(n).d?"Joined":"-"),...Q.map((q,i)=>a["q"+i]===undefined?"-":a["q"+i]===0?"✅":"❌"),pts(n,r),total(n)],"td");
+    row([n,Q.every((q,i)=>a["q"+i]!==undefined)?"Done":(T(n).s||{})["r"+r]?left(n,r)+"s":(T(n).d?"Joined":"-"),...Q.map((q,i)=>a["q"+i]===undefined?"-":a["q"+i]===0?"✅":"❌"),pts(n,r),total(n)],"td");
   });
 }
 function race(){
