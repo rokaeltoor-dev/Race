@@ -70,7 +70,7 @@ async function join(n){
   await db("/teams/"+n+"/d","PUT",device);
   team=n;mem("team",n);shown="";refresh();
 }
-function player(){
+function player(){document.querySelector(".ship-bg").style.display="";
   if(team&&T(team).d!==device){team="";mem("team","")}
   if(!team){
     if(shown==="pick")return; shown="pick";app.innerHTML="";el("h2","Choose Your Team");
@@ -102,6 +102,7 @@ function player(){
   }
   const c=document.getElementById("clock");c.className="pill";
   c.textContent=over?"Waiting for the next round…":"⏳ "+sec;
+  document.querySelector(".ship-bg").style.display=over?"none":"";
 }
 function host(){
   if(!auth){
