@@ -32,6 +32,9 @@ th{background:var(--soft);color:var(--dark)}
 .boat span{writing-mode:vertical-rl;background:var(--card);border-radius:4px;padding:2px 0;width:16px;height:92px;line-height:16px;text-align:center;overflow:hidden;white-space:nowrap}
 .boat b,.boat i{height:22px;line-height:22px}
 #msg{color:#8e2414;font-weight:700}
+.waitbox{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:55vh;text-align:center;font-weight:800;color:var(--dark);gap:10px}
+.waitship{width:min(240px,70vw);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
 </style></head><body>
 <div class="rope"></div>
 <div class="knot" style="top:3px;left:3px"></div><div class="knot" style="top:3px;right:3px"></div><div class="knot" style="bottom:3px;left:3px"></div><div class="knot" style="bottom:3px;right:3px"></div>
@@ -75,13 +78,14 @@ function player(){
     TEAMS.forEach(n=>el("button",n,g).onclick=()=>join(n).catch(fail));
     return;
   }
-  const r=round(),a=answers(team,r),sec=left(team,r),done=Q.every((q,i)=>a["q"+i]!==undefined);
+  const r=round(),a=answers(team,r),sec=left(team,r),done=Q.every((q,i)=>a["q"+i]!==undefined),over=done||sec<=0;
   if(!(T(team).s||{})["r"+r])db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(fail);
   const key=JSON.stringify([r,a,sec>0]);
   if(key!==shown){
     shown=key;app.innerHTML="";
     el("h2","Team: "+team);el("p","Round "+r+" of 10");el("div").id="clock";
-    if(!done)Q.forEach((q,i)=>{
+    if(over){const w=el("div");w.className="waitbox";const sh=document.querySelector(".ship-bg").cloneNode(true);sh.setAttribute("class","waitship");w.appendChild(sh);el("p",done?"✅ All answered":"⏱ Time is up",w)}
+    if(!over)Q.forEach((q,i)=>{
       const box=el("div");box.className="q";el("b",(i+1)+". "+q[0],box);
       ORDER[(r+i)%5].forEach(k=>{
         const b=el("button",q[k+1],box),mine=a["q"+i];
@@ -97,7 +101,7 @@ function player(){
     });
   }
   const c=document.getElementById("clock");c.className="pill";
-  c.textContent=done?"✅ All answered! Wait for the next round.":sec?"⏳ "+sec:"Time is up. Wait for the next round.";
+  c.textContent=over?"Waiting for the next round…":"⏳ "+sec;
 }
 function host(){
   if(!auth){
