@@ -89,6 +89,13 @@ th{background:var(--soft);color:var(--dark)}
 
 .arw svg{width:100%;max-width:24px;height:34px;display:block;margin:0 auto}
 .hero{background:radial-gradient(ellipse at center,rgba(4,10,30,.62) 0,rgba(4,10,30,.35) 55%,transparent 75%)}
+
+.wait .wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.wait .hero{margin:0 auto;max-width:680px;width:100%}
+.wait #app{text-align:center}
+.typing{color:#fff;font-size:1.15rem;letter-spacing:.14em;text-shadow:0 0 12px rgba(255,138,31,.8),0 1px 6px rgba(0,0,0,.8);margin-top:10px;min-height:1.6em}
+.cur{margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 </style></head><body>
 <div class="bg"></div>
 <div class="rope"></div>
@@ -139,6 +146,7 @@ async function join(n){
 function player(){
   if(team&&T(team).d!==device){team="";mem("team","")}
   if(!team){
+    document.body.classList.remove("wait");stopTyping();
     const free=TEAMS.filter(n=>!T(n).d);
     const k="pick"+free.join();
     if(shown===k)return; shown=k;app.className="card clear";app.innerHTML="";el("h2","Choose Your Team");
@@ -150,6 +158,19 @@ function player(){
   app.className="card";
   const r=round(),a=answers(team,r),sec=left(team,r);
   if(!(T(team).s||{})["r"+r]&&!started[r]){started[r]=1;db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(e=>{started[r]=0;fail(e)})}
+  const done=Q.every((q,i)=>a["q"+i]!==undefined)||sec<=0;
+  document.body.classList.toggle("wait",done);
+  if(done){
+    const k="wait"+r;
+    if(shown!==k){
+      shown=k;app.innerHTML="";
+      el("p","Team: "+team);
+      const t=el("div");t.className="typing";el("span","",t).id="tw";el("span","|",t).className="cur";
+      startTyping(r>=10?"Race complete. Thank you!":"Waiting for the next round");
+    }
+    return;
+  }
+  stopTyping();
   const key=JSON.stringify([r,a,sec>0]);
   if(key!==shown){
     shown=key;app.innerHTML="";
@@ -210,5 +231,9 @@ async function refresh(){
   busy=false;
 }
 addEventListener("hashchange",()=>location.reload());
+let typer=0;
+function stopTyping(){if(typer){clearInterval(typer);typer=0}}
+function startTyping(text){stopTyping();let i=0,hold=0;typer=setInterval(()=>{const w=document.getElementById("tw");if(!w)return;if(i<text.length){i++;w.textContent=text.slice(0,i)}else if(++hold>16){i=0;hold=0;w.textContent=""}},120)}
+setInterval(()=>{const c=document.getElementById("clock");if(c&&team){const s=left(team,round());c.textContent=s?"⏳ "+s:"Time is up";if(!s)refresh()}},250);
 refresh();setInterval(refresh,1500);
 </script></body></html>
