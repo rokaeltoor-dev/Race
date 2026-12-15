@@ -227,8 +227,21 @@ body:not(.race):not(.wait) .hero .plan{order:2;white-space:nowrap;text-align:cen
 body:not(.race):not(.wait) .hero .a *{animation-play-state:running}
 .bank{animation:bk 7s cubic-bezier(.65,0,.25,1) infinite}
 body.wait:not(.race) .bank{animation:none}
+
+/* v11: soft light travelling along the road, Morocco to the pyramids */
+.road{display:none}
+body.race .road{display:block;position:fixed;left:0;top:0;width:100vw;height:auto;z-index:1;pointer-events:none;mix-blend-mode:screen}
+.road path{fill:none;stroke-linecap:round}
+.rb{stroke:#ffa347;stroke-width:7;filter:blur(5px);opacity:.12;animation:rbr 4s ease-in-out infinite}
+.rp{stroke-dasharray:120 1200;animation:run 4.5s linear infinite}
+.rp.w{stroke:#ff9a3c;stroke-width:9;filter:blur(6px);opacity:.55}
+.rp.c{stroke:#fff1cf;stroke-width:2.2;filter:blur(1px);opacity:.8}
+@keyframes run{from{stroke-dashoffset:120}to{stroke-dashoffset:-1000}}
+@keyframes rbr{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.rp{display:none}.rb{animation:none}}
 </style></head><body>
 <div class="bg"></div>
+<svg class="road" viewBox="0 0 1320 738" aria-hidden="true"><path class="rb" pathLength="1000" d="M245,512 C330,455 420,402 530,364 S730,306 870,287 S1040,263 1100,251 S1166,233 1158,225 S1144,218 1134,216"/><path class="rp w" pathLength="1000" d="M245,512 C330,455 420,402 530,364 S730,306 870,287 S1040,263 1100,251 S1166,233 1158,225 S1144,218 1134,216"/><path class="rp c" pathLength="1000" d="M245,512 C330,455 420,402 530,364 S730,306 870,287 S1040,263 1100,251 S1166,233 1158,225 S1144,218 1134,216"/></svg>
 <div class="rope"></div>
 
 <div class="wrap"><img class="bank" id="bank" alt="Attijariwafa bank Egypt">
