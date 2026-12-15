@@ -218,6 +218,10 @@ body.race .bg{inset:0;height:auto;background-size:100% auto;background-position:
 .race .arw svg{max-width:clamp(17px,1.4vw,30px)}
 .race .arw::after{height:1.4vh}
 body.race .sea{padding-bottom:4px}
+
+/* v9: GO 2031 top-left, facing the bank logo (question + host pages) */
+body:not(.race):not(.wait) .hero{position:absolute;left:22px;top:calc(env(safe-area-inset-top,0px) + 40px);transform:none;width:clamp(116px,32vw,220px);opacity:1;z-index:6;display:flex;flex-direction:column}
+body:not(.race):not(.wait) .hero .plan{order:2;white-space:nowrap;text-align:center;font-size:clamp(6px,1.6vw,10px);letter-spacing:.12em;margin-top:2px}
 </style></head><body>
 <div class="bg"></div>
 <div class="rope"></div>
