@@ -226,6 +226,7 @@ body:not(.race):not(.wait) .hero .plan{order:2;white-space:nowrap;text-align:cen
 /* v10: the arrow flies from the O to the bank logo on every page */
 body:not(.race):not(.wait) .hero .a *{animation-play-state:running}
 .bank{animation:bk 7s cubic-bezier(.65,0,.25,1) infinite}
+body.wait:not(.race) .bank{animation:none}
 </style></head><body>
 <div class="bg"></div>
 <div class="rope"></div>
@@ -259,6 +260,8 @@ const VBW=1932,ARR_X1=705.8,ARR_CY=224;
 function aim(){
   const svg=document.querySelector(".hero svg.logo"),bank=document.getElementById("bank");
   if(!svg||!bank)return;
+  const c=document.body.classList;
+  if(c.contains("wait")&&!c.contains("race")){svg.style.removeProperty("--gdx");svg.style.removeProperty("--gdy");return}
   const r=svg.getBoundingClientRect(),b=bank.getBoundingClientRect();
   if(!r.width||!b.width)return;
   const k=r.width/VBW,tipX=r.left+ARR_X1*k,cyp=r.top+ARR_CY*k;
