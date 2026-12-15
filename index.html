@@ -95,7 +95,17 @@ th{background:var(--soft);color:var(--dark)}
 .wait #app{text-align:center}
 .typing{color:#fff;font-size:1.15rem;letter-spacing:.14em;text-shadow:0 0 12px rgba(255,138,31,.8),0 1px 6px rgba(0,0,0,.8);margin-top:10px;min-height:1.6em}
 .cur{margin-left:2px;animation:blink 1s steps(1) infinite}
+.typing.big{font-size:1.8rem;font-weight:800;letter-spacing:.2em;margin-top:18px}
 @keyframes blink{50%{opacity:0}}
+
+/* GO 2031: one element for every page.
+   Normal pages = soft transparent watermark in the middle of the scene.
+   Wait page (body.wait) = full logo with the moving arrow. */
+.hero{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,680px);max-width:none;margin:0;z-index:-1;pointer-events:none;background:none;opacity:.18}
+body:not(.wait) .hero .a *{animation-play-state:paused}
+body:not(.wait) .wrap{padding-top:78px}
+.wait .hero{position:relative;left:auto;top:auto;transform:none;z-index:auto;opacity:1;width:100%;max-width:680px;margin:0 auto;background:radial-gradient(ellipse at center,rgba(4,10,30,.62) 0,rgba(4,10,30,.35) 55%,transparent 75%);animation:heroIn .9s ease both}
+@keyframes heroIn{from{opacity:0}to{opacity:1}}
 </style></head><body>
 <div class="bg"></div>
 <div class="rope"></div>
@@ -156,6 +166,16 @@ function player(){
     return;
   }
   app.className="card";
+  if(!state.started){
+    document.body.classList.add("wait");
+    if(shown!=="ready"){
+      shown="ready";app.innerHTML="";
+      el("p","Team: "+team);
+      const t=el("div");t.className="typing big";el("span","",t).id="tw";el("span","|",t).className="cur";
+      startTyping("Be Ready");
+    }
+    return;
+  }
   const r=round(),a=answers(team,r),sec=left(team,r);
   if(!(T(team).s||{})["r"+r]&&!started[r]){started[r]=1;db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(e=>{started[r]=0;fail(e)})}
   const done=Q.every((q,i)=>a["q"+i]!==undefined)||sec<=0;
@@ -201,7 +221,13 @@ function host(){
     return;
   }
   const r=round();app.innerHTML="";el("h2","Host · Round "+r);
-  const next=el("button",r<10?"Open Round "+(r+1):"All rounds open");next.className="main";next.disabled=r>=10;
+  const joined=TEAMS.filter(n=>T(n).d).length;
+  if(!state.started){
+    el("p","Teams joined: "+joined+" / "+TEAMS.length+" · waiting for your approval");
+    const go=el("button","Start Round 1 for all teams");go.className="main";
+    go.onclick=()=>{go.disabled=true;db("/started","PUT",true).then(refresh).catch(fail)};
+  }
+  const next=el("button",r<10?"Open Round "+(r+1):"All rounds open");next.className="main";next.disabled=r>=10||!state.started;
   next.onclick=()=>{next.disabled=true;db("/round","PUT",r+1).then(refresh).catch(fail)};
   el("button",sure?"Press again to erase all":"Reset race").onclick=()=>{
     if(!sure){sure=true;host();return}
