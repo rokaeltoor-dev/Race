@@ -61,6 +61,21 @@ th{background:var(--soft);color:var(--dark)}
 @keyframes b1{0%,39%{opacity:0;transform:translate(0,0)}42%{opacity:1}58%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 @keyframes b2{0%,12%{opacity:0;transform:translate(0,0)}15%{opacity:1}30%,100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 @keyframes b3{0%,88%{opacity:0;transform:translate(0,0)}91%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+
+.card{background:transparent;border:none;box-shadow:none;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.card h2,.card p,.card b,.card th,.card td{color:#fff}
+.card .q{background:transparent;border:1px solid rgba(255,255,255,.4)}
+.card .pill{background:rgba(255,255,255,.1);border-color:#ff8a1f;color:#fff}
+.card button{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.6);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.card button.picked{background:#ff8a1f;border-color:#ff8a1f;color:#fff}
+.card button.main{background:#ff8a1f;border-color:#ff8a1f}
+.card input{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.card input::placeholder{color:rgba(255,255,255,.7)}
+.card table{background:transparent}
+.card td,.card th{border-color:rgba(255,255,255,.35)}
+.card th{background:rgba(255,255,255,.12)}
+.boat span{background:transparent}
+.card button:disabled:not(.picked){opacity:.75}
 </style></head><body>
 <div class="bg"></div>
 <div class="rope"></div>
@@ -87,6 +102,7 @@ const app=document.getElementById("app"),msg=document.getElementById("msg");
 const PAGE=location.hash.slice(1);
 const mem=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)||""}catch(e){return""}};
 const device=mem("dev")||mem("dev",String(Math.random()).slice(2))||String(Math.random());
+const started={};
 let team=mem("team"),state={},shown="",auth=false,sure=false,busy=false;
 async function db(path,method="GET",body){
   const r=await fetch(DB+path+".json",{method,cache:"no-store",body:body===undefined?undefined:JSON.stringify(body)});
@@ -120,7 +136,7 @@ function player(){
   }
   app.className="card";
   const r=round(),a=answers(team,r),sec=left(team,r);
-  if(!(T(team).s||{})["r"+r])db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(fail);
+  if(!(T(team).s||{})["r"+r]&&!started[r]){started[r]=1;db("/teams/"+team+"/s/r"+r,"PUT",Date.now()).catch(e=>{started[r]=0;fail(e)})}
   const key=JSON.stringify([r,a,sec>0]);
   if(key!==shown){
     shown=key;app.innerHTML="";
