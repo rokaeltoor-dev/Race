@@ -272,6 +272,11 @@ body.race .winners .wn{font-size:clamp(1.8rem,min(4vw,6.5vh),5rem)}
 /* wait + winners: content sits in the dark space under the artwork */
 .wait .wrap{min-height:100vh;min-height:100dvh;justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5vh)}
 body.race .winners{justify-content:flex-end;padding-bottom:4vh}
+/* header logos: smaller, same width, centred on one line */
+body{--lw:clamp(88px,25vw,150px);--ly:calc(env(safe-area-inset-top,0px) + 58px)}
+body.race{--lw:9vw;--ly:4.2vh}
+body .bank,body.race .bank,body:not(.race) .bank{width:var(--lw);height:auto;top:var(--ly);translate:0 -50%}
+body:not(.race):not(.wait) .hero,body.race .hero{width:var(--lw);top:var(--ly);translate:0 -50%}
 </style></head><body>
 <div class="bg"></div>
 <div class="lt"></div><svg width="0" height="0" style="position:absolute"><path id="way" fill="none" d="M143,501 C200,460 250,445 320,430 S470,387 573,369 S700,345 793,336 S920,325 992,314 S1110,290 1146,281 S1180,262 1113,256"/></svg>
