@@ -506,6 +506,8 @@ function host(){
   const nav=el("div");nav.className="rounds";
   for(let k=1;k<=r;k++){const b=el("button","R"+k,nav);if(k===vr)b.className="picked";b.onclick=()=>{viewR=k===r?0:k;host()}}
   if(vr!==r)el("p","Viewing Go "+vr+" (read-only). Current Go: "+r+".");
+  el("h3","Answer key · Go "+vr);
+  qs(vr).forEach((q,i)=>el("p",(i+1)+". "+q[0]+" → "+"ABCD"[q.order.indexOf(0)]+") "+q[1]));
   const wrap=el("div");wrap.className="scroll";const table=el("table",undefined,wrap);
   const row=(cells,tag)=>{const tr=el("tr",undefined,table);cells.forEach(c=>el(tag,c,tr))};
   row(["Team","Time",...qs(vr).map((q,i)=>"Q"+(i+1)),"Go "+vr,"Total"],"th");
@@ -517,8 +519,6 @@ function host(){
     }
     [vr===r?((T(n).s||{})["r"+r]?left(n,r)+"s":(T(n).d?"Joined":"-")):"-",...qs(vr).map((q,i)=>a["q"+i]===undefined?"-":a["q"+i]===0?"✅":"❌"),pts(n,vr),total(n)].forEach(c=>el("td",c,tr));
   });
-  el("h3","Answer key · Go "+vr);
-  qs(vr).forEach((q,i)=>el("p",(i+1)+". "+q[0]+" → "+"ABCD"[q.order.indexOf(0)]+") "+q[1]));
 }
 const isDone=(n,r)=>qs(r).every((q,i)=>answers(n,r)["q"+i]!==undefined)||(!!(T(n).s||{})["r"+r]&&left(n,r)<=0);
 function race(){
