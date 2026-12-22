@@ -418,7 +418,7 @@ const T=n=>(state.teams||{})[n]||{};
 const answers=(n,r)=>(T(n).a||{})["r"+r]||{};
 const pts=(n,r)=>qs(r).filter((q,i)=>answers(n,r)["q"+i]===0).length;
 const total=n=>{let s=0;for(let r=1;r<=N;r++)s+=pts(n,r);return s};
-const left=(n,r)=>{const s=(T(n).s||{})["r"+r];return s?Math.max(0,Math.ceil(60-(Date.now()-s)/1000)):60};
+const left=(n,r)=>{const s=(T(n).s||{})["r"+r];return s?Math.max(0,Math.ceil(180-(Date.now()-s)/1000)):180};
 
 async function join(n){
   const cur=await db("/teams/"+n+"/d");
@@ -531,7 +531,7 @@ function race(){
   const joined=TEAMS.filter(n=>T(n).d);
   app.className="sea";
   if(round()>=N&&state.started){if(!lastSeen)lastSeen=Date.now()}else lastSeen=0;
-  if(joined.length&&(state.finished||(lastSeen&&(joined.every(n=>isDone(n,N))||Date.now()-lastSeen>70000)))){
+  if(joined.length&&(state.finished||(lastSeen&&(joined.every(n=>isDone(n,N))||Date.now()-lastSeen>190000)))){
     const all=joined.map((n,i)=>({n,t:total(n),i})).sort((a,b)=>b.t-a.t||a.i-b.i),top=all.slice(0,3);
     const k="win"+all.map(x=>x.n+x.t).join();
     if(shown!==k){
